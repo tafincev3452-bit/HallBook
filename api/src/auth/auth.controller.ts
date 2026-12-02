@@ -11,8 +11,8 @@ export class AuthController {
   ) {}
 
   @Post('register')
-  async register(@Body() body: { email: string; password: string; name: string; role?: string }) {
-    return this.authService.register(body.email, body.password, body.name, body.role);
+  async register(@Body() body: { email: string; password: string; name: string }) {
+    return this.authService.register(body.email, body.password, body.name);
   }
 
   @Post('login')
