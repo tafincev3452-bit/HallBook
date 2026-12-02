@@ -27,33 +27,22 @@ export default function LoginPage() {
     const data = await res.json();
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
-    router.push('/staff');
+
+    if (data.user.role === 'ESTABLISHMENT_ADMIN') {
+      router.push('/admin');
+    } else {
+      router.push('/staff');
+    }
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="bg-white p-8 rounded-xl shadow w-full max-w-md space-y-4">
-        <h1 className="text-2xl font-bold text-center">Вход для персонала</h1>
-        <input
-          className="w-full border rounded-lg px-4 py-2"
-          placeholder="Email"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-        />
-        <input
-          type="password"
-          className="w-full border rounded-lg px-4 py-2"
-          placeholder="Пароль"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-        />
+        <h1 className="text-2xl font-bold text-center">Вход</h1>
+        <input className="w-full border rounded-lg px-4 py-2" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} />
+        <input type="password" className="w-full border rounded-lg px-4 py-2" placeholder="Пароль" value={password} onChange={e => setPassword(e.target.value)} />
         {error && <p className="text-red-500 text-sm">{error}</p>}
-        <button
-          onClick={login}
-          className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700"
-        >
-          Войти
-        </button>
+        <button onClick={login} className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700">Войти</button>
       </div>
     </div>
   );
