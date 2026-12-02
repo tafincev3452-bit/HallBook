@@ -4,26 +4,28 @@ import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { EstablishmentsModule } from './establishments/establishments.module';
-import { MenuModule } from './menu/menu.module';
-import { ShiftsModule } from './shifts/shifts.module';
-import { BookingsModule } from './bookings/bookings.module';
-import { TechcardsModule } from './techcards/techcards.module';
 import { TablesModule } from './tables/tables.module';
+import { BookingsModule } from './bookings/bookings.module';
+import { MenuModule } from './menu/menu.module';
 import { PromotionsModule } from './promotions/promotions.module';
 import { HookahModule } from './hookah/hookah.module';
+import { ShiftsModule } from './shifts/shifts.module';
+import { UsersModule } from './users/users.module';
+import { TechCardsModule } from './tech-cards/tech-cards.module';
 
 @Module({
   imports: [
     PrismaModule,
     AuthModule,
     EstablishmentsModule,
-    MenuModule,
-    ShiftsModule,
-    BookingsModule,
-    TechcardsModule,
     TablesModule,
+    BookingsModule,
+    MenuModule,
     PromotionsModule,
     HookahModule,
+    ShiftsModule,
+    UsersModule,
+    TechCardsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
