@@ -12,6 +12,12 @@ export class UsersController {
     return this.usersService.getPublicCard(id);
   }
 
+  // Проверка скидки для сотрудника в конкретном заведении
+  @Get('discount/:userId/:establishmentId')
+  checkDiscount(@Param('userId') userId: string, @Param('establishmentId') establishmentId: string) {
+    return this.usersService.checkStaffDiscount(userId, establishmentId);
+  }
+
   @UseGuards(JwtAuthGuard)
   @Get('me')
   getMe(@Request() req: any) {

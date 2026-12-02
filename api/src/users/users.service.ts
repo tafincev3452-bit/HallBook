@@ -20,6 +20,37 @@ export class UsersService {
     return user;
   }
 
+  async checkStaffDiscount(userId: string, establishmentId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, name: true, position: true, establishmentId: true },
+    });
+    if (!user) throw new NotFoundException('Сотрудник не найден');
+
+    const establishment = await this.prisma.establishment.findUnique({
+      where: { id: establishmentId },
+      select: { id: true, name: true, staffDiscount: true },
+    });
+    if (!establishment) throw new NotFoundException('Заведение не найдено');
+
+    // Если сотрудник из другого заведения сети — даём скидку этого заведения
+    const isNetworkStaff = !!user.establishmentId && user.establishmentId !== establishmentId;
+
+    return {
+      user: {
+        id: user.id,
+        name: user.name,
+        position: user.position,
+      },
+      establishment: {
+        id: establishment.id,
+        name: establishment.name,
+      },
+      eligible: isNetworkStaff,
+      discount: isNetworkStaff ? establishment.staffDiscount : null,
+    };
+  }
+
   async getMe(userId: string) {
     return this.prisma.user.findUnique({
       where: { id: userId },
