@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 const API = 'http://localhost:3000';
 
-export default function GuestPage() {
+function GuestContent() {
   const searchParams = useSearchParams();
   const subdomain = searchParams.get('s') || 'test-cafe';
 
@@ -64,7 +64,6 @@ export default function GuestPage() {
     <div className="p-8 text-center">
       <p>Заведение не найдено</p>
       <p className="text-sm text-gray-500 mt-2">{error}</p>
-      <p className="text-sm mt-4">Попробуй: <a className="text-blue-600" href="/guest?s=test-cafe">/guest?s=test-cafe</a></p>
     </div>
   );
 
@@ -138,5 +137,13 @@ export default function GuestPage() {
         )}
       </section>
     </div>
+  );
+}
+
+export default function GuestPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center">Загрузка...</div>}>
+      <GuestContent />
+    </Suspense>
   );
 }
