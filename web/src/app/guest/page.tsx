@@ -11,18 +11,30 @@ export default function GuestPage() {
 
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [selectedTable, setSelectedTable] = useState<any>(null);
   const [form, setForm] = useState({ name: '', phone: '', date: '', guests: 2 });
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
+    setLoading(true);
+    setError('');
     fetch(`${API}/establishments/public/${subdomain}`)
-      .then(r => r.json())
+      .then(async r => {
+        if (!r.ok) {
+          const text = await r.text();
+          throw new Error(text || 'Не найдено');
+        }
+        return r.json();
+      })
       .then(d => {
         setData(d);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(e => {
+        setError(e.message || 'Ошибка загрузки');
+        setLoading(false);
+      });
   }, [subdomain]);
 
   const book = async () => {
@@ -48,7 +60,13 @@ export default function GuestPage() {
   };
 
   if (loading) return <div className="p-8 text-center">Загрузка...</div>;
-  if (!data) return <div className="p-8 text-center">Заведение не найдено</div>;
+  if (error || !data) return (
+    <div className="p-8 text-center">
+      <p>Заведение не найдено</p>
+      <p className="text-sm text-gray-500 mt-2">{error}</p>
+      <p className="text-sm mt-4">Попробуй: <a className="text-blue-600" href="/guest?s=test-cafe">/guest?s=test-cafe</a></p>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
@@ -58,7 +76,6 @@ export default function GuestPage() {
       </header>
 
       <main className="max-w-5xl mx-auto p-6 grid md:grid-cols-2 gap-8">
-        {/* Схема зала */}
         <div>
           <h2 className="text-xl font-semibold mb-4">Схема зала</h2>
           <div className="relative bg-gray-100 border rounded-xl h-[420px] overflow-hidden">
@@ -77,7 +94,6 @@ export default function GuestPage() {
           </div>
         </div>
 
-        {/* Бронь */}
         <div>
           <h2 className="text-xl font-semibold mb-4">
             {selectedTable ? `Бронь: ${selectedTable.name}` : 'Выберите стол'}
@@ -85,45 +101,17 @@ export default function GuestPage() {
 
           {selectedTable && (
             <div className="bg-white p-6 rounded-xl shadow space-y-4">
-              <input
-                className="w-full border rounded-lg px-4 py-2"
-                placeholder="Имя"
-                value={form.name}
-                onChange={e => setForm({ ...form, name: e.target.value })}
-              />
-              <input
-                className="w-full border rounded-lg px-4 py-2"
-                placeholder="Телефон"
-                value={form.phone}
-                onChange={e => setForm({ ...form, phone: e.target.value })}
-              />
-              <input
-                type="datetime-local"
-                className="w-full border rounded-lg px-4 py-2"
-                value={form.date}
-                onChange={e => setForm({ ...form, date: e.target.value })}
-              />
-              <input
-                type="number"
-                min={1}
-                className="w-full border rounded-lg px-4 py-2"
-                placeholder="Гостей"
-                value={form.guests}
-                onChange={e => setForm({ ...form, guests: Number(e.target.value) })}
-              />
-              <button
-                onClick={book}
-                className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700"
-              >
-                Забронировать
-              </button>
+              <input className="w-full border rounded-lg px-4 py-2" placeholder="Имя" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+              <input className="w-full border rounded-lg px-4 py-2" placeholder="Телефон" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
+              <input type="datetime-local" className="w-full border rounded-lg px-4 py-2" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} />
+              <input type="number" min={1} className="w-full border rounded-lg px-4 py-2" placeholder="Гостей" value={form.guests} onChange={e => setForm({ ...form, guests: Number(e.target.value) })} />
+              <button onClick={book} className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700">Забронировать</button>
               {msg && <p className="text-center text-green-600">{msg}</p>}
             </div>
           )}
         </div>
       </main>
 
-      {/* Меню и акции */}
       <section className="max-w-5xl mx-auto p-6">
         <h2 className="text-2xl font-semibold mb-4">Меню</h2>
         <div className="grid sm:grid-cols-2 gap-4">
