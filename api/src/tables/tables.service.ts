@@ -1,4 +1,4 @@
-import { Injectable, ForbiddenException } from '@nestjs/common';
+import { Injectable, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -32,6 +32,12 @@ export class TablesService {
   async updatePosition(id: string, x: number, y: number, adminUserId: string) {
     const admin = await this.prisma.user.findUnique({ where: { id: adminUserId } });
     if (!admin?.establishmentId) throw new ForbiddenException('Нет заведения');
+
+    const table = await this.prisma.table.findUnique({ where: { id } });
+    if (!table) throw new NotFoundException('Стол не найден');
+    if (table.establishmentId !== admin.establishmentId) {
+      throw new ForbiddenException('Нет доступа к этому столу');
+    }
 
     return this.prisma.table.update({
       where: { id },
