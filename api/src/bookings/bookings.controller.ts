@@ -1,6 +1,7 @@
 import { Controller, Post, Get, Body, UseGuards, Request } from '@nestjs/common';
 import { BookingsService } from './bookings.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CreatePublicBookingDto } from './dto/create-public-booking.dto';
 
 @Controller('bookings')
 export class BookingsController {
@@ -8,8 +9,15 @@ export class BookingsController {
 
   // Публичная бронь от гостя (без авторизации)
   @Post('public')
-  createPublic(@Body() body: { tableId: string; guestName: string; guestPhone: string; date: string; guestsCount: number; establishmentId: string }) {
-    return this.bookingsService.createPublic(body.tableId, body.guestName, body.guestPhone, body.date, body.guestsCount, body.establishmentId);
+  createPublic(@Body() dto: CreatePublicBookingDto) {
+    return this.bookingsService.createPublic(
+      dto.tableId,
+      dto.guestName,
+      dto.guestPhone,
+      dto.date,
+      dto.guestsCount,
+      dto.establishmentId,
+    );
   }
 
   @UseGuards(JwtAuthGuard)
