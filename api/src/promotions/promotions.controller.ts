@@ -1,6 +1,7 @@
 import { Controller, Post, Get, Body, UseGuards, Request } from '@nestjs/common';
 import { PromotionsService } from './promotions.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CreatePromotionDto } from './dto/create-promotion.dto';
 
 @Controller('promotions')
 export class PromotionsController {
@@ -8,8 +9,8 @@ export class PromotionsController {
 
   @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() body: any, @Request() req: any) {
-    return this.promotionsService.create(body.title, body.description, req.user.userId);
+  create(@Body() dto: CreatePromotionDto, @Request() req: any) {
+    return this.promotionsService.create(dto.title, dto.description, req.user.userId);
   }
 
   @UseGuards(JwtAuthGuard)

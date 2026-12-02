@@ -1,6 +1,8 @@
 import { Controller, Post, Get, Patch, Body, Param, UseGuards, Request } from '@nestjs/common';
 import { TablesService } from './tables.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CreateTableDto } from './dto/create-table.dto';
+import { UpdateTablePositionDto } from './dto/update-table-position.dto';
 
 @Controller('tables')
 export class TablesController {
@@ -8,8 +10,8 @@ export class TablesController {
 
   @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() body: any, @Request() req: any) {
-    return this.tablesService.create(body.name, body.x, body.y, body.seats, req.user.userId);
+  create(@Body() dto: CreateTableDto, @Request() req: any) {
+    return this.tablesService.create(dto.name, dto.x, dto.y, dto.seats, req.user.userId);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -20,7 +22,7 @@ export class TablesController {
 
   @UseGuards(JwtAuthGuard)
   @Patch(':id/position')
-  updatePosition(@Param('id') id: string, @Body() body: { x: number; y: number }, @Request() req: any) {
-    return this.tablesService.updatePosition(id, body.x, body.y, req.user.userId);
+  updatePosition(@Param('id') id: string, @Body() dto: UpdateTablePositionDto, @Request() req: any) {
+    return this.tablesService.updatePosition(id, dto.x, dto.y, req.user.userId);
   }
 }

@@ -1,6 +1,7 @@
 import { Controller, Post, Get, Body, UseGuards, Request } from '@nestjs/common';
 import { HookahService } from './hookah.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CreateHookahOrderDto } from './dto/create-hookah-order.dto';
 
 @Controller('hookah')
 export class HookahController {
@@ -8,8 +9,8 @@ export class HookahController {
 
   @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() body: any, @Request() req: any) {
-    return this.hookahService.create(body.tableId, body.strength, body.flavors, body.wishes, req.user.userId);
+  create(@Body() dto: CreateHookahOrderDto, @Request() req: any) {
+    return this.hookahService.create(dto.tableId, dto.strength, dto.flavors, dto.wishes || '', req.user.userId);
   }
 
   @UseGuards(JwtAuthGuard)

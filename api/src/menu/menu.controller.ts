@@ -1,6 +1,7 @@
 import { Controller, Post, Get, Body, UseGuards, Request } from '@nestjs/common';
 import { MenuService } from './menu.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CreateMenuItemDto } from './dto/create-menu-item.dto';
 
 @Controller('menu')
 export class MenuController {
@@ -9,10 +10,10 @@ export class MenuController {
   @UseGuards(JwtAuthGuard)
   @Post()
   async create(
-    @Body() body: { name: string; price: number; category: string },
+    @Body() dto: CreateMenuItemDto,
     @Request() req: any,
   ) {
-    return this.menuService.create(body.name, body.price, body.category, req.user.userId);
+    return this.menuService.create(dto.name, dto.price, dto.category, req.user.userId);
   }
 
   @UseGuards(JwtAuthGuard)
