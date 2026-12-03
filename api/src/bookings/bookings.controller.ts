@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, UseGuards, Request } from '@nestjs/common';
+import { Controller, Post, Get, Patch, Body, Param, UseGuards, Request } from '@nestjs/common';
 import { BookingsService } from './bookings.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreatePublicBookingDto } from './dto/create-public-booking.dto';
@@ -7,7 +7,6 @@ import { CreatePublicBookingDto } from './dto/create-public-booking.dto';
 export class BookingsController {
   constructor(private bookingsService: BookingsService) {}
 
-  // Публичная бронь от гостя (без авторизации)
   @Post('public')
   createPublic(@Body() dto: CreatePublicBookingDto) {
     return this.bookingsService.createPublic(
@@ -30,5 +29,11 @@ export class BookingsController {
   @Get()
   findAll(@Request() req: any) {
     return this.bookingsService.findAll(req.user.userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id/status')
+  updateStatus(@Param('id') id: string, @Body() body: { status: string }, @Request() req: any) {
+    return this.bookingsService.updateStatus(id, body.status, req.user.userId);
   }
 }

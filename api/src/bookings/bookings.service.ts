@@ -5,7 +5,6 @@ import { PrismaService } from '../prisma/prisma.service';
 export class BookingsService {
   constructor(private prisma: PrismaService) {}
 
-  // Публичная бронь от гостя
   async createPublic(tableId: string, guestName: string, guestPhone: string, date: string, guestsCount: number, establishmentId: string) {
     if (!guestName || !guestPhone || !date || !tableId || !establishmentId) {
       throw new BadRequestException('Заполните все поля');
@@ -60,6 +59,21 @@ export class BookingsService {
     return this.prisma.booking.findMany({
       where: { establishmentId: admin.establishmentId },
       include: { table: true },
+      orderBy: { date: 'asc' },
+    });
+  }
+
+  async updateStatus(id: string, status: string, adminUserId: string) {
+    const admin = await this.prisma.user.findUnique({ where: { id: adminUserId } });
+    if (!admin?.establishmentId) throw new ForbiddenException('Нет заведения');
+
+    const booking = await this.prisma.booking.findUnique({ where: { id } });
+    if (!booking) throw new NotFoundException('Бронь не найдена');
+    if (booking.establishmentId !== admin.establishmentId) throw new ForbiddenException('Нет доступа');
+
+    return this.prisma.booking.update({
+      where: { id },
+      data: { status },
     });
   }
 }

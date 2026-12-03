@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Patch, Body, Param, UseGuards, Request } from '@nestjs/common';
+import { Controller, Post, Get, Patch, Delete, Body, Param, UseGuards, Request } from '@nestjs/common';
 import { TablesService } from './tables.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateTableDto } from './dto/create-table.dto';
@@ -18,6 +18,18 @@ export class TablesController {
   @Get()
   findAll(@Request() req: any) {
     return this.tablesService.findAll(req.user.userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() body: any, @Request() req: any) {
+    return this.tablesService.update(id, body, req.user.userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete(':id')
+  remove(@Param('id') id: string, @Request() req: any) {
+    return this.tablesService.remove(id, req.user.userId);
   }
 
   @UseGuards(JwtAuthGuard)
