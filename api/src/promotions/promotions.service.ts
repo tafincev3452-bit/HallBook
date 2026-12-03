@@ -5,7 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 export class PromotionsService {
   constructor(private prisma: PrismaService) {}
 
-  async create(title: string, description: string, adminUserId: string) {
+  async create(title: string, description: string, image: string | null, adminUserId: string) {
     const admin = await this.prisma.user.findUnique({ where: { id: adminUserId } });
     if (!admin?.establishmentId) throw new ForbiddenException('Нет заведения');
 
@@ -13,6 +13,7 @@ export class PromotionsService {
       data: {
         title,
         description,
+        image,
         establishmentId: admin.establishmentId,
       },
     });

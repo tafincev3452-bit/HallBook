@@ -105,6 +105,7 @@ model Promotion {
   establishmentId String
   title           String
   description     String
+  image           String?
   isActive        Boolean  @default(true)
 
   establishment   Establishment @relation(fields: [establishmentId], references: [id])
