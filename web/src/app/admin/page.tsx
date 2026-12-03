@@ -15,9 +15,9 @@ export default function AdminPage() {
   const [shifts, setShifts] = useState<any[]>([]);
   const [newTable, setNewTable] = useState({ name: '', seats: 4 });
   const [newMenu, setNewMenu] = useState({ name: '', price: 0, category: '' });
+  const [newShift, setNewShift] = useState({ date: '', startTime: '10:00', endTime: '18:00', userId: '' });
 
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
   useEffect(() => {
@@ -45,6 +45,7 @@ export default function AdminPage() {
   };
 
   const addTable = async () => {
+    if (!newTable.name) return;
     await fetch(`${API}/tables`, {
       method: 'POST',
       headers,
@@ -54,13 +55,46 @@ export default function AdminPage() {
     loadAll();
   };
 
+  const deleteTable = async (id: string) => {
+    if (!confirm('Удалить стол?')) return;
+    await fetch(`${API}/tables/${id}`, { method: 'DELETE', headers });
+    loadAll();
+  };
+
   const addMenu = async () => {
+    if (!newMenu.name) return;
     await fetch(`${API}/menu`, {
       method: 'POST',
       headers,
       body: JSON.stringify({ name: newMenu.name, price: Number(newMenu.price), category: newMenu.category }),
     });
     setNewMenu({ name: '', price: 0, category: '' });
+    loadAll();
+  };
+
+  const deleteMenu = async (id: string) => {
+    if (!confirm('Удалить позицию?')) return;
+    await fetch(`${API}/menu/${id}`, { method: 'DELETE', headers });
+    loadAll();
+  };
+
+  const setBookingStatus = async (id: string, status: string) => {
+    await fetch(`${API}/bookings/${id}/status`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ status }),
+    });
+    loadAll();
+  };
+
+  const addShift = async () => {
+    if (!newShift.date || !newShift.userId) return;
+    await fetch(`${API}/shifts`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(newShift),
+    });
+    setNewShift({ date: '', startTime: '10:00', endTime: '18:00', userId: '' });
     loadAll();
   };
 
@@ -73,9 +107,9 @@ export default function AdminPage() {
         <button onClick={() => { localStorage.clear(); router.push('/login'); }} className="text-sm text-gray-500">Выйти</button>
       </header>
 
-      <div className="flex border-b bg-white">
+      <div className="flex border-b bg-white overflow-x-auto">
         {['tables', 'menu', 'bookings', 'shifts'].map(t => (
-          <button key={t} onClick={() => setTab(t)} className={`px-6 py-3 ${tab === t ? 'border-b-2 border-blue-600 font-medium' : 'text-gray-500'}`}>
+          <button key={t} onClick={() => setTab(t)} className={`px-6 py-3 whitespace-nowrap ${tab === t ? 'border-b-2 border-blue-600 font-medium' : 'text-gray-500'}`}>
             {t === 'tables' ? 'Столы' : t === 'menu' ? 'Меню' : t === 'bookings' ? 'Брони' : 'Смены'}
           </button>
         ))}
@@ -85,18 +119,22 @@ export default function AdminPage() {
         {tab === 'tables' && (
           <div>
             <h2 className="text-lg font-semibold mb-4">Столы</h2>
-            <div className="flex gap-2 mb-4">
+            <div className="flex gap-2 mb-4 flex-wrap">
               <input className="border rounded px-3 py-2" placeholder="Название" value={newTable.name} onChange={e => setNewTable({ ...newTable, name: e.target.value })} />
               <input type="number" className="border rounded px-3 py-2 w-24" placeholder="Мест" value={newTable.seats} onChange={e => setNewTable({ ...newTable, seats: Number(e.target.value) })} />
               <button onClick={addTable} className="bg-blue-600 text-white px-4 py-2 rounded">Добавить</button>
             </div>
             <div className="space-y-2">
               {tables.map(t => (
-                <div key={t.id} className="bg-white p-3 rounded shadow flex justify-between">
-                  <span>{t.name}</span>
-                  <span>{t.seats} мест</span>
+                <div key={t.id} className="bg-white p-3 rounded shadow flex justify-between items-center">
+                  <div>
+                    <span className="font-medium">{t.name}</span>
+                    <span className="ml-3 text-gray-500">{t.seats} мест</span>
+                  </div>
+                  <button onClick={() => deleteTable(t.id)} className="text-red-500 text-sm">Удалить</button>
                 </div>
               ))}
+              {tables.length === 0 && <p className="text-gray-500">Столов пока нет</p>}
             </div>
           </div>
         )}
@@ -106,18 +144,22 @@ export default function AdminPage() {
             <h2 className="text-lg font-semibold mb-4">Меню</h2>
             <div className="flex gap-2 mb-4 flex-wrap">
               <input className="border rounded px-3 py-2" placeholder="Название" value={newMenu.name} onChange={e => setNewMenu({ ...newMenu, name: e.target.value })} />
-              <input type="number" className="border rounded px-3 py-2 w-28" placeholder="Цена" value={newMenu.price} onChange={e => setNewMenu({ ...newMenu, price: Number(e.target.value) })} />
+              <input type="number" className="border rounded px-3 py-2 w-28" placeholder="Цена" value={newMenu.price || ''} onChange={e => setNewMenu({ ...newMenu, price: Number(e.target.value) })} />
               <input className="border rounded px-3 py-2" placeholder="Категория" value={newMenu.category} onChange={e => setNewMenu({ ...newMenu, category: e.target.value })} />
               <button onClick={addMenu} className="bg-blue-600 text-white px-4 py-2 rounded">Добавить</button>
             </div>
             <div className="space-y-2">
               {menu.map(m => (
-                <div key={m.id} className="bg-white p-3 rounded shadow flex justify-between">
-                  <span>{m.name}</span>
-                  <span>{m.price} ₽</span>
-                  <span className="text-sm text-gray-500">{m.category}</span>
+                <div key={m.id} className="bg-white p-3 rounded shadow flex justify-between items-center">
+                  <div>
+                    <span className="font-medium">{m.name}</span>
+                    <span className="ml-3">{m.price} ₽</span>
+                    <span className="ml-3 text-sm text-gray-500">{m.category}</span>
+                  </div>
+                  <button onClick={() => deleteMenu(m.id)} className="text-red-500 text-sm">Удалить</button>
                 </div>
               ))}
+              {menu.length === 0 && <p className="text-gray-500">Меню пустое</p>}
             </div>
           </div>
         )}
@@ -127,12 +169,28 @@ export default function AdminPage() {
             <h2 className="text-lg font-semibold mb-4">Брони</h2>
             <div className="space-y-2">
               {bookings.map(b => (
-                <div key={b.id} className="bg-white p-3 rounded shadow">
-                  <div className="flex justify-between">
-                    <span>{b.guestName}</span>
-                    <span className="text-sm">{new Date(b.date).toLocaleString('ru')}</span>
+                <div key={b.id} className="bg-white p-4 rounded shadow">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <div className="font-medium">{b.guestName}</div>
+                      <div className="text-sm text-gray-500">{b.guestPhone}</div>
+                      <div className="text-sm">{new Date(b.date).toLocaleString('ru')} · {b.guestsCount} гостей</div>
+                      <div className="text-sm text-gray-500">Стол: {b.table?.name || '—'}</div>
+                    </div>
+                    <div className="flex gap-2">
+                      {b.status === 'pending' && (
+                        <>
+                          <button onClick={() => setBookingStatus(b.id, 'confirmed')} className="bg-green-500 text-white px-3 py-1 rounded text-sm">Ок</button>
+                          <button onClick={() => setBookingStatus(b.id, 'rejected')} className="bg-red-500 text-white px-3 py-1 rounded text-sm">Нет</button>
+                        </>
+                      )}
+                      {b.status !== 'pending' && (
+                        <span className={`text-sm px-2 py-1 rounded ${
+                          b.status === 'confirmed' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                        }`}>{b.status === 'confirmed' ? 'Подтверждено' : 'Отклонено'}</span>
+                      )}
+                    </div>
                   </div>
-                  <div className="text-sm text-gray-500">{b.guestPhone} · {b.guestsCount} гостей · {b.status}</div>
                 </div>
               ))}
               {bookings.length === 0 && <p className="text-gray-500">Броней пока нет</p>}
@@ -143,12 +201,23 @@ export default function AdminPage() {
         {tab === 'shifts' && (
           <div>
             <h2 className="text-lg font-semibold mb-4">Смены</h2>
+            <div className="bg-white p-4 rounded shadow mb-4 space-y-3">
+              <div className="text-sm font-medium">Новая смена</div>
+              <div className="flex gap-2 flex-wrap">
+                <input type="date" className="border rounded px-3 py-2" value={newShift.date} onChange={e => setNewShift({ ...newShift, date: e.target.value })} />
+                <input type="time" className="border rounded px-3 py-2" value={newShift.startTime} onChange={e => setNewShift({ ...newShift, startTime: e.target.value })} />
+                <input type="time" className="border rounded px-3 py-2" value={newShift.endTime} onChange={e => setNewShift({ ...newShift, endTime: e.target.value })} />
+                <input className="border rounded px-3 py-2" placeholder="ID сотрудника" value={newShift.userId} onChange={e => setNewShift({ ...newShift, userId: e.target.value })} />
+                <button onClick={addShift} className="bg-blue-600 text-white px-4 py-2 rounded">Создать</button>
+              </div>
+              <p className="text-xs text-gray-400">ID сотрудника пока нужно вводить вручную (скоро добавим список)</p>
+            </div>
             <div className="space-y-2">
               {shifts.map(s => (
                 <div key={s.id} className="bg-white p-3 rounded shadow flex justify-between">
                   <span>{new Date(s.date).toLocaleDateString('ru')}</span>
                   <span>{s.startTime} — {s.endTime}</span>
-                  <span className="text-sm text-gray-500">{s.user?.name}</span>
+                  <span className="text-sm text-gray-500">{s.user?.name || s.userId}</span>
                 </div>
               ))}
               {shifts.length === 0 && <p className="text-gray-500">Смен пока нет</p>}
