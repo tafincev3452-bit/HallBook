@@ -1,4 +1,4 @@
-import { Injectable, ForbiddenException } from '@nestjs/common';
+import { Injectable, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -30,5 +30,16 @@ export class TechCardsService {
       where: { establishmentId: user.establishmentId },
       include: { menuItem: true },
     });
+  }
+
+  async remove(id: string, userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user?.establishmentId) throw new ForbiddenException('Нет заведения');
+
+    const card = await this.prisma.techCard.findUnique({ where: { id } });
+    if (!card) throw new NotFoundException('Техкарта не найдена');
+    if (card.establishmentId !== user.establishmentId) throw new ForbiddenException('Нет доступа');
+
+    return this.prisma.techCard.delete({ where: { id } });
   }
 }

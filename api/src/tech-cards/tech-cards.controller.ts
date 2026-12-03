@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, UseGuards, Request } from '@nestjs/common';
+import { Controller, Post, Get, Delete, Body, Param, UseGuards, Request } from '@nestjs/common';
 import { TechCardsService } from './tech-cards.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
@@ -16,5 +16,11 @@ export class TechCardsController {
   @Get()
   findAll(@Request() req: any) {
     return this.techCardsService.findAll(req.user.userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete(':id')
+  remove(@Param('id') id: string, @Request() req: any) {
+    return this.techCardsService.remove(id, req.user.userId);
   }
 }

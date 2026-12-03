@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, UseGuards, Request } from '@nestjs/common';
+import { Controller, Post, Get, Delete, Body, Param, UseGuards, Request } from '@nestjs/common';
 import { PromotionsService } from './promotions.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreatePromotionDto } from './dto/create-promotion.dto';
@@ -17,5 +17,11 @@ export class PromotionsController {
   @Get()
   findAll(@Request() req: any) {
     return this.promotionsService.findAll(req.user.userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete(':id')
+  remove(@Param('id') id: string, @Request() req: any) {
+    return this.promotionsService.remove(id, req.user.userId);
   }
 }
