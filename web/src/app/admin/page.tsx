@@ -13,6 +13,7 @@ export default function AdminPage() {
   const [menu, setMenu] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
   const [shifts, setShifts] = useState<any[]>([]);
+  const [staff, setStaff] = useState<any[]>([]);
   const [newTable, setNewTable] = useState({ name: '', seats: 4 });
   const [newMenu, setNewMenu] = useState({ name: '', price: 0, category: '' });
   const [newShift, setNewShift] = useState({ date: '', startTime: '10:00', endTime: '18:00', userId: '' });
@@ -42,6 +43,7 @@ export default function AdminPage() {
     fetch(`${API}/menu`, { headers }).then(r => r.json()).then(setMenu);
     fetch(`${API}/bookings`, { headers }).then(r => r.json()).then(setBookings);
     fetch(`${API}/shifts`, { headers }).then(r => r.json()).then(setShifts);
+    fetch(`${API}/users/staff`, { headers }).then(r => r.json()).then(setStaff);
   };
 
   const addTable = async () => {
@@ -207,17 +209,21 @@ export default function AdminPage() {
                 <input type="date" className="border rounded px-3 py-2" value={newShift.date} onChange={e => setNewShift({ ...newShift, date: e.target.value })} />
                 <input type="time" className="border rounded px-3 py-2" value={newShift.startTime} onChange={e => setNewShift({ ...newShift, startTime: e.target.value })} />
                 <input type="time" className="border rounded px-3 py-2" value={newShift.endTime} onChange={e => setNewShift({ ...newShift, endTime: e.target.value })} />
-                <input className="border rounded px-3 py-2" placeholder="ID сотрудника" value={newShift.userId} onChange={e => setNewShift({ ...newShift, userId: e.target.value })} />
+                <select className="border rounded px-3 py-2" value={newShift.userId} onChange={e => setNewShift({ ...newShift, userId: e.target.value })}>
+                  <option value="">Сотрудник</option>
+                  {staff.map(s => (
+                    <option key={s.id} value={s.id}>{s.name} ({s.position || s.role})</option>
+                  ))}
+                </select>
                 <button onClick={addShift} className="bg-blue-600 text-white px-4 py-2 rounded">Создать</button>
               </div>
-              <p className="text-xs text-gray-400">ID сотрудника пока нужно вводить вручную (скоро добавим список)</p>
             </div>
             <div className="space-y-2">
               {shifts.map(s => (
                 <div key={s.id} className="bg-white p-3 rounded shadow flex justify-between">
                   <span>{new Date(s.date).toLocaleDateString('ru')}</span>
                   <span>{s.startTime} — {s.endTime}</span>
-                  <span className="text-sm text-gray-500">{s.user?.name || s.userId}</span>
+                  <span className="text-sm text-gray-500">{s.user?.name || '—'}</span>
                 </div>
               ))}
               {shifts.length === 0 && <p className="text-gray-500">Смен пока нет</p>}

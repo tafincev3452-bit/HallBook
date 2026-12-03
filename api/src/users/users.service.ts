@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -33,7 +33,6 @@ export class UsersService {
     });
     if (!establishment) throw new NotFoundException('Заведение не найдено');
 
-    // Если сотрудник из другого заведения сети — даём скидку этого заведения
     const isNetworkStaff = !!user.establishmentId && user.establishmentId !== establishmentId;
 
     return {
@@ -63,6 +62,22 @@ export class UsersService {
         position: true,
         tipLink: true,
         establishmentId: true,
+      },
+    });
+  }
+
+  async getStaff(adminUserId: string) {
+    const admin = await this.prisma.user.findUnique({ where: { id: adminUserId } });
+    if (!admin?.establishmentId) throw new ForbiddenException('Нет заведения');
+
+    return this.prisma.user.findMany({
+      where: { establishmentId: admin.establishmentId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        position: true,
       },
     });
   }
