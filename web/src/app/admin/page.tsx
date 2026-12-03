@@ -8,7 +8,7 @@ const API = 'http://localhost:3000';
 export default function AdminPage() {
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
-  const [tab, setTab] = useState('tables');
+  const [tab, setTab] = useState('shifts');
   const [tables, setTables] = useState<any[]>([]);
   const [menu, setMenu] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
@@ -18,7 +18,7 @@ export default function AdminPage() {
   const [techCards, setTechCards] = useState<any[]>([]);
   const [newTable, setNewTable] = useState({ name: '', seats: 4 });
   const [newMenu, setNewMenu] = useState({ name: '', price: 0, category: '' });
-  const [newShift, setNewShift] = useState({ date: '', startTime: '10:00', endTime: '18:00', userId: '' });
+  const [newShift, setNewShift] = useState({ date: '', startTime: '09:00', endTime: '17:00', userId: '' });
   const [newPromo, setNewPromo] = useState({ title: '', description: '', image: '' });
   const [newCard, setNewCard] = useState({ title: '', ingredients: '', steps: '', outputWeight: '' });
 
@@ -54,11 +54,7 @@ export default function AdminPage() {
 
   const addTable = async () => {
     if (!newTable.name) return;
-    await fetch(`${API}/tables`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ name: newTable.name, x: 100, y: 100, seats: Number(newTable.seats) }),
-    });
+    await fetch(`${API}/tables`, { method: 'POST', headers, body: JSON.stringify({ name: newTable.name, x: 100, y: 100, seats: Number(newTable.seats) }) });
     setNewTable({ name: '', seats: 4 });
     loadAll();
   };
@@ -71,11 +67,7 @@ export default function AdminPage() {
 
   const addMenu = async () => {
     if (!newMenu.name) return;
-    await fetch(`${API}/menu`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ name: newMenu.name, price: Number(newMenu.price), category: newMenu.category }),
-    });
+    await fetch(`${API}/menu`, { method: 'POST', headers, body: JSON.stringify({ name: newMenu.name, price: Number(newMenu.price), category: newMenu.category }) });
     setNewMenu({ name: '', price: 0, category: '' });
     loadAll();
   };
@@ -87,22 +79,14 @@ export default function AdminPage() {
   };
 
   const setBookingStatus = async (id: string, status: string) => {
-    await fetch(`${API}/bookings/${id}/status`, {
-      method: 'PATCH',
-      headers,
-      body: JSON.stringify({ status }),
-    });
+    await fetch(`${API}/bookings/${id}/status`, { method: 'PATCH', headers, body: JSON.stringify({ status }) });
     loadAll();
   };
 
   const addShift = async () => {
     if (!newShift.date || !newShift.userId) return;
-    await fetch(`${API}/shifts`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(newShift),
-    });
-    setNewShift({ date: '', startTime: '10:00', endTime: '18:00', userId: '' });
+    await fetch(`${API}/shifts`, { method: 'POST', headers, body: JSON.stringify(newShift) });
+    setNewShift({ date: '', startTime: '09:00', endTime: '17:00', userId: '' });
     loadAll();
   };
 
@@ -110,19 +94,13 @@ export default function AdminPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
-      setNewPromo({ ...newPromo, image: reader.result as string });
-    };
+    reader.onload = () => setNewPromo({ ...newPromo, image: reader.result as string });
     reader.readAsDataURL(file);
   };
 
   const addPromo = async () => {
     if (!newPromo.title) return;
-    await fetch(`${API}/promotions`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(newPromo),
-    });
+    await fetch(`${API}/promotions`, { method: 'POST', headers, body: JSON.stringify(newPromo) });
     setNewPromo({ title: '', description: '', image: '' });
     loadAll();
   };
@@ -155,209 +133,335 @@ export default function AdminPage() {
     loadAll();
   };
 
-  if (!user) return <div className="p-8">Загрузка...</div>;
+  const getInitials = (name: string) => name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || '?';
 
-  const tabs = [
-    { id: 'tables', label: 'Столы' },
-    { id: 'menu', label: 'Меню' },
-    { id: 'bookings', label: 'Брони' },
-    { id: 'shifts', label: 'Смены' },
-    { id: 'promos', label: 'Акции' },
-    { id: 'tech', label: 'Техкарты' },
+  const calcDuration = (start: string, end: string) => {
+    if (!start || !end) return '';
+    const [sh, sm] = start.split(':').map(Number);
+    const [eh, em] = end.split(':').map(Number);
+    let mins = (eh * 60 + em) - (sh * 60 + sm);
+    if (mins < 0) mins += 24 * 60;
+    return `${Math.round(mins / 60)} ч`;
+  };
+
+  if (!user) return <div className="flex h-screen items-center justify-center text-gray-400">Загрузка...</div>;
+
+  const nav = [
+    { id: 'tables', label: 'Столы', icon: '🏠' },
+    { id: 'bookings', label: 'Брони', icon: '📅' },
+    { id: 'menu', label: 'Меню', icon: '📋' },
+    { id: 'promos', label: 'Акции', icon: '🎉' },
+    { id: 'tech', label: 'Техкарты', icon: '📖' },
+    { id: 'shifts', label: 'Смены', icon: '⏰' },
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow p-4 flex justify-between items-center">
-        <h1 className="text-xl font-bold">Админка</h1>
-        <button onClick={() => { localStorage.clear(); router.push('/login'); }} className="text-sm text-gray-500">Выйти</button>
-      </header>
+    <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
+      <aside className="w-56 bg-white border-r flex flex-col">
+        <div className="p-4 border-b">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-blue-600 rounded flex items-center justify-center text-white text-sm font-bold">H</div>
+            <div>
+              <div className="font-semibold text-sm">HallBook</div>
+              <div className="text-xs text-gray-400">админ панель</div>
+            </div>
+          </div>
+        </div>
 
-      <div className="flex border-b bg-white overflow-x-auto">
-        {tabs.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)} className={`px-6 py-3 whitespace-nowrap ${tab === t.id ? 'border-b-2 border-blue-600 font-medium' : 'text-gray-500'}`}>
-            {t.label}
+        <nav className="flex-1 p-2">
+          {nav.map(item => (
+            <button
+              key={item.id}
+              onClick={() => setTab(item.id)}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm mb-1 transition-colors ${
+                tab === item.id ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              <span>{item.icon}</span>
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="p-3 border-t">
+          <button
+            onClick={() => { localStorage.clear(); router.push('/login'); }}
+            className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-500 hover:text-gray-700"
+          >
+            <div className="w-7 h-7 bg-gray-200 rounded-full flex items-center justify-center text-xs">{getInitials(user.name)}</div>
+            <span className="truncate">{user.name}</span>
           </button>
-        ))}
-      </div>
+        </div>
+      </aside>
 
-      <main className="p-6 max-w-4xl mx-auto">
-        {tab === 'tables' && (
-          <div>
-            <h2 className="text-lg font-semibold mb-4">Столы</h2>
-            <div className="flex gap-2 mb-4 flex-wrap">
-              <input className="border rounded px-3 py-2" placeholder="Название" value={newTable.name} onChange={e => setNewTable({ ...newTable, name: e.target.value })} />
-              <input type="number" className="border rounded px-3 py-2 w-24" placeholder="Мест" value={newTable.seats} onChange={e => setNewTable({ ...newTable, seats: Number(e.target.value) })} />
-              <button onClick={addTable} className="bg-blue-600 text-white px-4 py-2 rounded">Добавить</button>
-            </div>
-            <div className="space-y-2">
-              {tables.map(t => (
-                <div key={t.id} className="bg-white p-3 rounded shadow flex justify-between items-center">
+      {/* Main */}
+      <main className="flex-1 overflow-auto">
+        <div className="p-6 max-w-5xl">
+          {tab === 'shifts' && (
+            <div>
+              <h1 className="text-2xl font-semibold mb-1">Смены</h1>
+              <p className="text-sm text-gray-500 mb-6">Управление сменами сотрудников</p>
+
+              <div className="bg-white rounded-xl border p-5 mb-6">
+                <h2 className="font-medium mb-1">Создать смену</h2>
+                <p className="text-xs text-gray-400 mb-4">Заполните данные для новой смены</p>
+                <div className="flex gap-3 flex-wrap items-end">
                   <div>
-                    <span className="font-medium">{t.name}</span>
-                    <span className="ml-3 text-gray-500">{t.seats} мест</span>
+                    <label className="block text-xs text-gray-500 mb-1">Дата</label>
+                    <input type="date" className="border rounded-lg px-3 py-2 text-sm" value={newShift.date} onChange={e => setNewShift({ ...newShift, date: e.target.value })} />
                   </div>
-                  <button onClick={() => deleteTable(t.id)} className="text-red-500 text-sm">Удалить</button>
-                </div>
-              ))}
-              {tables.length === 0 && <p className="text-gray-500">Столов пока нет</p>}
-            </div>
-          </div>
-        )}
-
-        {tab === 'menu' && (
-          <div>
-            <h2 className="text-lg font-semibold mb-4">Меню</h2>
-            <div className="flex gap-2 mb-4 flex-wrap">
-              <input className="border rounded px-3 py-2" placeholder="Название" value={newMenu.name} onChange={e => setNewMenu({ ...newMenu, name: e.target.value })} />
-              <input type="number" className="border rounded px-3 py-2 w-28" placeholder="Цена" value={newMenu.price || ''} onChange={e => setNewMenu({ ...newMenu, price: Number(e.target.value) })} />
-              <input className="border rounded px-3 py-2" placeholder="Категория" value={newMenu.category} onChange={e => setNewMenu({ ...newMenu, category: e.target.value })} />
-              <button onClick={addMenu} className="bg-blue-600 text-white px-4 py-2 rounded">Добавить</button>
-            </div>
-            <div className="space-y-2">
-              {menu.map(m => (
-                <div key={m.id} className="bg-white p-3 rounded shadow flex justify-between items-center">
                   <div>
-                    <span className="font-medium">{m.name}</span>
-                    <span className="ml-3">{m.price} ₽</span>
-                    <span className="ml-3 text-sm text-gray-500">{m.category}</span>
+                    <label className="block text-xs text-gray-500 mb-1">Время начала</label>
+                    <input type="time" className="border rounded-lg px-3 py-2 text-sm" value={newShift.startTime} onChange={e => setNewShift({ ...newShift, startTime: e.target.value })} />
                   </div>
-                  <button onClick={() => deleteMenu(m.id)} className="text-red-500 text-sm">Удалить</button>
-                </div>
-              ))}
-              {menu.length === 0 && <p className="text-gray-500">Меню пустое</p>}
-            </div>
-          </div>
-        )}
-
-        {tab === 'bookings' && (
-          <div>
-            <h2 className="text-lg font-semibold mb-4">Брони</h2>
-            <div className="space-y-2">
-              {bookings.map(b => (
-                <div key={b.id} className="bg-white p-4 rounded shadow">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <div className="font-medium">{b.guestName}</div>
-                      <div className="text-sm text-gray-500">{b.guestPhone}</div>
-                      <div className="text-sm">{new Date(b.date).toLocaleString('ru')} · {b.guestsCount} гостей</div>
-                      <div className="text-sm text-gray-500">Стол: {b.table?.name || '—'}</div>
-                    </div>
-                    <div className="flex gap-2">
-                      {b.status === 'pending' && (
-                        <>
-                          <button onClick={() => setBookingStatus(b.id, 'confirmed')} className="bg-green-500 text-white px-3 py-1 rounded text-sm">Ок</button>
-                          <button onClick={() => setBookingStatus(b.id, 'rejected')} className="bg-red-500 text-white px-3 py-1 rounded text-sm">Нет</button>
-                        </>
-                      )}
-                      {b.status !== 'pending' && (
-                        <span className={`text-sm px-2 py-1 rounded ${
-                          b.status === 'confirmed' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                        }`}>{b.status === 'confirmed' ? 'Подтверждено' : 'Отклонено'}</span>
-                      )}
-                    </div>
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">Время окончания</label>
+                    <input type="time" className="border rounded-lg px-3 py-2 text-sm" value={newShift.endTime} onChange={e => setNewShift({ ...newShift, endTime: e.target.value })} />
                   </div>
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">Сотрудник</label>
+                    <select className="border rounded-lg px-3 py-2 text-sm min-w-[160px]" value={newShift.userId} onChange={e => setNewShift({ ...newShift, userId: e.target.value })}>
+                      <option value="">Выберите сотрудника</option>
+                      {staff.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                    </select>
+                  </div>
+                  <button onClick={addShift} className="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium">Создать смену</button>
                 </div>
-              ))}
-              {bookings.length === 0 && <p className="text-gray-500">Броней пока нет</p>}
-            </div>
-          </div>
-        )}
+              </div>
 
-        {tab === 'shifts' && (
-          <div>
-            <h2 className="text-lg font-semibold mb-4">Смены</h2>
-            <div className="bg-white p-4 rounded shadow mb-4 space-y-3">
-              <div className="text-sm font-medium">Новая смена</div>
-              <div className="flex gap-2 flex-wrap">
-                <input type="date" className="border rounded px-3 py-2" value={newShift.date} onChange={e => setNewShift({ ...newShift, date: e.target.value })} />
-                <input type="time" className="border rounded px-3 py-2" value={newShift.startTime} onChange={e => setNewShift({ ...newShift, startTime: e.target.value })} />
-                <input type="time" className="border rounded px-3 py-2" value={newShift.endTime} onChange={e => setNewShift({ ...newShift, endTime: e.target.value })} />
-                <select className="border rounded px-3 py-2" value={newShift.userId} onChange={e => setNewShift({ ...newShift, userId: e.target.value })}>
-                  <option value="">Сотрудник</option>
-                  {staff.map(s => (
-                    <option key={s.id} value={s.id}>{s.name} ({s.position || s.role})</option>
-                  ))}
-                </select>
-                <button onClick={addShift} className="bg-blue-600 text-white px-4 py-2 rounded">Создать</button>
+              <div className="bg-white rounded-xl border">
+                <div className="p-5 border-b">
+                  <h2 className="font-medium">Список смен</h2>
+                  <p className="text-xs text-gray-400">Запланированные смены</p>
+                </div>
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-xs text-gray-400 border-b">
+                      <th className="px-5 py-3 font-medium">Дата</th>
+                      <th className="px-5 py-3 font-medium">Смена</th>
+                      <th className="px-5 py-3 font-medium">Сотрудник</th>
+                      <th className="px-5 py-3 font-medium">Длительность</th>
+                      <th className="px-5 py-3 font-medium">Статус</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shifts.map(s => (
+                      <tr key={s.id} className="border-b last:border-0">
+                        <td className="px-5 py-3">{new Date(s.date).toLocaleDateString('ru')}</td>
+                        <td className="px-5 py-3">{s.startTime} — {s.endTime}</td>
+                        <td className="px-5 py-3">
+                          <div className="flex items-center gap-2">
+                            <div className="w-7 h-7 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xs font-medium">{getInitials(s.user?.name)}</div>
+                            <div>
+                              <div>{s.user?.name || '—'}</div>
+                              <div className="text-xs text-gray-400">{s.user?.position || ''}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-3">{calcDuration(s.startTime, s.endTime)}</td>
+                        <td className="px-5 py-3">
+                          <span className="bg-blue-50 text-blue-600 px-2 py-1 rounded text-xs">Запланирована</span>
+                        </td>
+                      </tr>
+                    ))}
+                    {shifts.length === 0 && (
+                      <tr><td colSpan={5} className="px-5 py-8 text-center text-gray-400">Смен пока нет</td></tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
-            <div className="space-y-2">
-              {shifts.map(s => (
-                <div key={s.id} className="bg-white p-3 rounded shadow flex justify-between">
-                  <span>{new Date(s.date).toLocaleDateString('ru')}</span>
-                  <span>{s.startTime} — {s.endTime}</span>
-                  <span className="text-sm text-gray-500">{s.user?.name || '—'}</span>
-                </div>
-              ))}
-              {shifts.length === 0 && <p className="text-gray-500">Смен пока нет</p>}
-            </div>
-          </div>
-        )}
+          )}
 
-        {tab === 'promos' && (
-          <div>
-            <h2 className="text-lg font-semibold mb-4">Акции</h2>
-            <div className="bg-white p-4 rounded shadow mb-4 space-y-3">
-              <input className="border rounded px-3 py-2 w-full" placeholder="Название акции" value={newPromo.title} onChange={e => setNewPromo({ ...newPromo, title: e.target.value })} />
-              <textarea className="border rounded px-3 py-2 w-full" placeholder="Описание" rows={2} value={newPromo.description} onChange={e => setNewPromo({ ...newPromo, description: e.target.value })} />
-              <div>
-                <label className="block text-sm text-gray-500 mb-1">Картинка (необязательно)</label>
-                <input type="file" accept="image/*" onChange={handleImage} className="text-sm" />
-                {newPromo.image && <img src={newPromo.image} alt="" className="mt-2 h-24 rounded object-cover" />}
-              </div>
-              <button onClick={addPromo} className="bg-blue-600 text-white px-4 py-2 rounded">Добавить</button>
-            </div>
-            <div className="space-y-2">
-              {promos.map(p => (
-                <div key={p.id} className="bg-white p-4 rounded shadow flex gap-4 items-start">
-                  {p.image && <img src={p.image} alt="" className="w-20 h-20 rounded object-cover flex-shrink-0" />}
+          {tab === 'tables' && (
+            <div>
+              <h1 className="text-2xl font-semibold mb-1">Столы</h1>
+              <p className="text-sm text-gray-500 mb-6">Управление столами зала</p>
+
+              <div className="bg-white rounded-xl border p-5 mb-6">
+                <div className="flex gap-3 items-end">
                   <div className="flex-1">
-                    <div className="font-medium">{p.title}</div>
-                    <div className="text-sm text-gray-500">{p.description}</div>
+                    <label className="block text-xs text-gray-500 mb-1">Название</label>
+                    <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="Стол 1" value={newTable.name} onChange={e => setNewTable({ ...newTable, name: e.target.value })} />
                   </div>
-                  <button onClick={() => deletePromo(p.id)} className="text-red-500 text-sm">Удалить</button>
+                  <div className="w-24">
+                    <label className="block text-xs text-gray-500 mb-1">Мест</label>
+                    <input type="number" className="border rounded-lg px-3 py-2 text-sm w-full" value={newTable.seats} onChange={e => setNewTable({ ...newTable, seats: Number(e.target.value) })} />
+                  </div>
+                  <button onClick={addTable} className="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium">Добавить</button>
                 </div>
-              ))}
-              {promos.length === 0 && <p className="text-gray-500">Акций пока нет</p>}
-            </div>
-          </div>
-        )}
+              </div>
 
-        {tab === 'tech' && (
-          <div>
-            <h2 className="text-lg font-semibold mb-4">Техкарты</h2>
-            <div className="bg-white p-4 rounded shadow mb-4 space-y-3">
-              <input className="border rounded px-3 py-2 w-full" placeholder="Название блюда" value={newCard.title} onChange={e => setNewCard({ ...newCard, title: e.target.value })} />
-              <input className="border rounded px-3 py-2 w-full" placeholder="Выход (напр. 300г)" value={newCard.outputWeight} onChange={e => setNewCard({ ...newCard, outputWeight: e.target.value })} />
-              <textarea className="border rounded px-3 py-2 w-full" placeholder="Ингредиенты (каждый с новой строки)" rows={3} value={newCard.ingredients} onChange={e => setNewCard({ ...newCard, ingredients: e.target.value })} />
-              <textarea className="border rounded px-3 py-2 w-full" placeholder="Шаги приготовления (каждый с новой строки)" rows={3} value={newCard.steps} onChange={e => setNewCard({ ...newCard, steps: e.target.value })} />
-              <button onClick={addTechCard} className="bg-blue-600 text-white px-4 py-2 rounded">Добавить</button>
-            </div>
-            <div className="space-y-2">
-              {techCards.map(c => (
-                <div key={c.id} className="bg-white p-4 rounded shadow">
-                  <div className="flex justify-between items-start mb-2">
-                    <div className="font-medium">{c.title}</div>
-                    <button onClick={() => deleteTechCard(c.id)} className="text-red-500 text-sm">Удалить</button>
-                  </div>
-                  {c.outputWeight && <div className="text-sm text-gray-500 mb-2">Выход: {c.outputWeight}</div>}
-                  {c.ingredients?.length > 0 && (
-                    <div className="text-sm mb-1">
-                      <span className="text-gray-500">Ингредиенты:</span> {Array.isArray(c.ingredients) ? c.ingredients.join(', ') : c.ingredients}
-                    </div>
-                  )}
-                  {c.steps?.length > 0 && (
-                    <div className="text-sm text-gray-600">
-                      {Array.isArray(c.steps) ? c.steps.map((s: string, i: number) => <div key={i}>{i + 1}. {s}</div>) : null}
-                    </div>
-                  )}
+              <div className="bg-white rounded-xl border">
+                <div className="p-5 border-b">
+                  <h2 className="font-medium">Список столов</h2>
                 </div>
-              ))}
-              {techCards.length === 0 && <p className="text-gray-500">Техкарт пока нет</p>}
+                <div className="divide-y">
+                  {tables.map(t => (
+                    <div key={t.id} className="px-5 py-3 flex justify-between items-center">
+                      <div>
+                        <span className="font-medium">{t.name}</span>
+                        <span className="ml-3 text-gray-400 text-sm">{t.seats} мест</span>
+                      </div>
+                      <button onClick={() => deleteTable(t.id)} className="text-red-500 text-sm hover:text-red-700">Удалить</button>
+                    </div>
+                  ))}
+                  {tables.length === 0 && <div className="px-5 py-8 text-center text-gray-400">Столов пока нет</div>}
+                </div>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+
+          {tab === 'bookings' && (
+            <div>
+              <h1 className="text-2xl font-semibold mb-1">Брони</h1>
+              <p className="text-sm text-gray-500 mb-6">Заявки на бронирование</p>
+
+              <div className="space-y-3">
+                {bookings.map(b => (
+                  <div key={b.id} className="bg-white rounded-xl border p-4">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <div className="font-medium">{b.guestName}</div>
+                        <div className="text-sm text-gray-500">{b.guestPhone}</div>
+                        <div className="text-sm mt-1">{new Date(b.date).toLocaleString('ru')} · {b.guestsCount} гостей</div>
+                        <div className="text-sm text-gray-400">Стол: {b.table?.name || '—'}</div>
+                      </div>
+                      <div>
+                        {b.status === 'pending' ? (
+                          <div className="flex gap-2">
+                            <button onClick={() => setBookingStatus(b.id, 'confirmed')} className="bg-green-500 text-white px-3 py-1.5 rounded-lg text-sm">Подтвердить</button>
+                            <button onClick={() => setBookingStatus(b.id, 'rejected')} className="bg-red-500 text-white px-3 py-1.5 rounded-lg text-sm">Отклонить</button>
+                          </div>
+                        ) : (
+                          <span className={`px-2 py-1 rounded text-xs ${b.status === 'confirmed' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`}>
+                            {b.status === 'confirmed' ? 'Подтверждено' : 'Отклонено'}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {bookings.length === 0 && <div className="bg-white rounded-xl border p-8 text-center text-gray-400">Броней пока нет</div>}
+              </div>
+            </div>
+          )}
+
+          {tab === 'menu' && (
+            <div>
+              <h1 className="text-2xl font-semibold mb-1">Меню</h1>
+              <p className="text-sm text-gray-500 mb-6">Позиции меню</p>
+
+              <div className="bg-white rounded-xl border p-5 mb-6">
+                <div className="flex gap-3 items-end flex-wrap">
+                  <div className="flex-1 min-w-[150px]">
+                    <label className="block text-xs text-gray-500 mb-1">Название</label>
+                    <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="Латте" value={newMenu.name} onChange={e => setNewMenu({ ...newMenu, name: e.target.value })} />
+                  </div>
+                  <div className="w-28">
+                    <label className="block text-xs text-gray-500 mb-1">Цена</label>
+                    <input type="number" className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="250" value={newMenu.price || ''} onChange={e => setNewMenu({ ...newMenu, price: Number(e.target.value) })} />
+                  </div>
+                  <div className="w-36">
+                    <label className="block text-xs text-gray-500 mb-1">Категория</label>
+                    <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="Напитки" value={newMenu.category} onChange={e => setNewMenu({ ...newMenu, category: e.target.value })} />
+                  </div>
+                  <button onClick={addMenu} className="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium">Добавить</button>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-xl border">
+                <div className="p-5 border-b">
+                  <h2 className="font-medium">Позиции</h2>
+                </div>
+                <div className="divide-y">
+                  {menu.map(m => (
+                    <div key={m.id} className="px-5 py-3 flex justify-between items-center">
+                      <div>
+                        <span className="font-medium">{m.name}</span>
+                        <span className="ml-3">{m.price} ₽</span>
+                        <span className="ml-3 text-gray-400 text-sm">{m.category}</span>
+                      </div>
+                      <button onClick={() => deleteMenu(m.id)} className="text-red-500 text-sm hover:text-red-700">Удалить</button>
+                    </div>
+                  ))}
+                  {menu.length === 0 && <div className="px-5 py-8 text-center text-gray-400">Меню пустое</div>}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {tab === 'promos' && (
+            <div>
+              <h1 className="text-2xl font-semibold mb-1">Акции</h1>
+              <p className="text-sm text-gray-500 mb-6">Акции и спецпредложения</p>
+
+              <div className="bg-white rounded-xl border p-5 mb-6 space-y-3">
+                <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="Название акции" value={newPromo.title} onChange={e => setNewPromo({ ...newPromo, title: e.target.value })} />
+                <textarea className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="Описание" rows={2} value={newPromo.description} onChange={e => setNewPromo({ ...newPromo, description: e.target.value })} />
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">Картинка</label>
+                  <input type="file" accept="image/*" onChange={handleImage} className="text-sm" />
+                  {newPromo.image && <img src={newPromo.image} alt="" className="mt-2 h-20 rounded-lg object-cover" />}
+                </div>
+                <button onClick={addPromo} className="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium">Добавить</button>
+              </div>
+
+              <div className="space-y-3">
+                {promos.map(p => (
+                  <div key={p.id} className="bg-white rounded-xl border p-4 flex gap-4 items-start">
+                    {p.image && <img src={p.image} alt="" className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />}
+                    <div className="flex-1">
+                      <div className="font-medium">{p.title}</div>
+                      <div className="text-sm text-gray-500">{p.description}</div>
+                    </div>
+                    <button onClick={() => deletePromo(p.id)} className="text-red-500 text-sm">Удалить</button>
+                  </div>
+                ))}
+                {promos.length === 0 && <div className="bg-white rounded-xl border p-8 text-center text-gray-400">Акций пока нет</div>}
+              </div>
+            </div>
+          )}
+
+          {tab === 'tech' && (
+            <div>
+              <h1 className="text-2xl font-semibold mb-1">Техкарты</h1>
+              <p className="text-sm text-gray-500 mb-6">Технологические карты блюд</p>
+
+              <div className="bg-white rounded-xl border p-5 mb-6 space-y-3">
+                <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="Название блюда" value={newCard.title} onChange={e => setNewCard({ ...newCard, title: e.target.value })} />
+                <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="Выход (напр. 300г)" value={newCard.outputWeight} onChange={e => setNewCard({ ...newCard, outputWeight: e.target.value })} />
+                <textarea className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="Ингредиенты (каждый с новой строки)" rows={3} value={newCard.ingredients} onChange={e => setNewCard({ ...newCard, ingredients: e.target.value })} />
+                <textarea className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="Шаги приготовления (каждый с новой строки)" rows={3} value={newCard.steps} onChange={e => setNewCard({ ...newCard, steps: e.target.value })} />
+                <button onClick={addTechCard} className="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium">Добавить</button>
+              </div>
+
+              <div className="space-y-3">
+                {techCards.map(c => (
+                  <div key={c.id} className="bg-white rounded-xl border p-4">
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="font-medium">{c.title}</div>
+                      <button onClick={() => deleteTechCard(c.id)} className="text-red-500 text-sm">Удалить</button>
+                    </div>
+                    {c.outputWeight && <div className="text-sm text-gray-500 mb-2">Выход: {c.outputWeight}</div>}
+                    {c.ingredients?.length > 0 && (
+                      <div className="text-sm mb-1">
+                        <span className="text-gray-400">Ингредиенты:</span> {Array.isArray(c.ingredients) ? c.ingredients.join(', ') : c.ingredients}
+                      </div>
+                    )}
+                    {c.steps?.length > 0 && (
+                      <div className="text-sm text-gray-600">
+                        {Array.isArray(c.steps) ? c.steps.map((s: string, i: number) => <div key={i}>{i + 1}. {s}</div>) : null}
+                      </div>
+                    )}
+                  </div>
+                ))}
+                {techCards.length === 0 && <div className="bg-white rounded-xl border p-8 text-center text-gray-400">Техкарт пока нет</div>}
+              </div>
+            </div>
+          )}
+        </div>
       </main>
     </div>
   );
