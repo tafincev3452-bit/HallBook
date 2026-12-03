@@ -19,7 +19,7 @@ export default function AdminPage() {
   const [newTable, setNewTable] = useState({ name: '', seats: 4 });
   const [newMenu, setNewMenu] = useState({ name: '', price: 0, category: '' });
   const [newShift, setNewShift] = useState({ date: '', startTime: '10:00', endTime: '18:00', userId: '' });
-  const [newPromo, setNewPromo] = useState({ title: '', description: '' });
+  const [newPromo, setNewPromo] = useState({ title: '', description: '', image: '' });
   const [newCard, setNewCard] = useState({ title: '', ingredients: '', steps: '', outputWeight: '' });
 
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
@@ -106,6 +106,16 @@ export default function AdminPage() {
     loadAll();
   };
 
+  const handleImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setNewPromo({ ...newPromo, image: reader.result as string });
+    };
+    reader.readAsDataURL(file);
+  };
+
   const addPromo = async () => {
     if (!newPromo.title) return;
     await fetch(`${API}/promotions`, {
@@ -113,7 +123,7 @@ export default function AdminPage() {
       headers,
       body: JSON.stringify(newPromo),
     });
-    setNewPromo({ title: '', description: '' });
+    setNewPromo({ title: '', description: '', image: '' });
     loadAll();
   };
 
@@ -291,12 +301,18 @@ export default function AdminPage() {
             <div className="bg-white p-4 rounded shadow mb-4 space-y-3">
               <input className="border rounded px-3 py-2 w-full" placeholder="Название акции" value={newPromo.title} onChange={e => setNewPromo({ ...newPromo, title: e.target.value })} />
               <textarea className="border rounded px-3 py-2 w-full" placeholder="Описание" rows={2} value={newPromo.description} onChange={e => setNewPromo({ ...newPromo, description: e.target.value })} />
+              <div>
+                <label className="block text-sm text-gray-500 mb-1">Картинка (необязательно)</label>
+                <input type="file" accept="image/*" onChange={handleImage} className="text-sm" />
+                {newPromo.image && <img src={newPromo.image} alt="" className="mt-2 h-24 rounded object-cover" />}
+              </div>
               <button onClick={addPromo} className="bg-blue-600 text-white px-4 py-2 rounded">Добавить</button>
             </div>
             <div className="space-y-2">
               {promos.map(p => (
-                <div key={p.id} className="bg-white p-4 rounded shadow flex justify-between items-start">
-                  <div>
+                <div key={p.id} className="bg-white p-4 rounded shadow flex gap-4 items-start">
+                  {p.image && <img src={p.image} alt="" className="w-20 h-20 rounded object-cover flex-shrink-0" />}
+                  <div className="flex-1">
                     <div className="font-medium">{p.title}</div>
                     <div className="text-sm text-gray-500">{p.description}</div>
                   </div>
