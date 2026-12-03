@@ -14,9 +14,13 @@ export default function AdminPage() {
   const [bookings, setBookings] = useState<any[]>([]);
   const [shifts, setShifts] = useState<any[]>([]);
   const [staff, setStaff] = useState<any[]>([]);
+  const [promos, setPromos] = useState<any[]>([]);
+  const [techCards, setTechCards] = useState<any[]>([]);
   const [newTable, setNewTable] = useState({ name: '', seats: 4 });
   const [newMenu, setNewMenu] = useState({ name: '', price: 0, category: '' });
   const [newShift, setNewShift] = useState({ date: '', startTime: '10:00', endTime: '18:00', userId: '' });
+  const [newPromo, setNewPromo] = useState({ title: '', description: '' });
+  const [newCard, setNewCard] = useState({ title: '', ingredients: '', steps: '', outputWeight: '' });
 
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
@@ -44,6 +48,8 @@ export default function AdminPage() {
     fetch(`${API}/bookings`, { headers }).then(r => r.json()).then(setBookings);
     fetch(`${API}/shifts`, { headers }).then(r => r.json()).then(setShifts);
     fetch(`${API}/users/staff`, { headers }).then(r => r.json()).then(setStaff);
+    fetch(`${API}/promotions`, { headers }).then(r => r.json()).then(setPromos);
+    fetch(`${API}/tech-cards`, { headers }).then(r => r.json()).then(setTechCards);
   };
 
   const addTable = async () => {
@@ -100,7 +106,55 @@ export default function AdminPage() {
     loadAll();
   };
 
+  const addPromo = async () => {
+    if (!newPromo.title) return;
+    await fetch(`${API}/promotions`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(newPromo),
+    });
+    setNewPromo({ title: '', description: '' });
+    loadAll();
+  };
+
+  const deletePromo = async (id: string) => {
+    if (!confirm('Удалить акцию?')) return;
+    await fetch(`${API}/promotions/${id}`, { method: 'DELETE', headers });
+    loadAll();
+  };
+
+  const addTechCard = async () => {
+    if (!newCard.title) return;
+    await fetch(`${API}/tech-cards`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        title: newCard.title,
+        ingredients: newCard.ingredients.split('\n').filter(Boolean),
+        steps: newCard.steps.split('\n').filter(Boolean),
+        outputWeight: newCard.outputWeight,
+      }),
+    });
+    setNewCard({ title: '', ingredients: '', steps: '', outputWeight: '' });
+    loadAll();
+  };
+
+  const deleteTechCard = async (id: string) => {
+    if (!confirm('Удалить техкарту?')) return;
+    await fetch(`${API}/tech-cards/${id}`, { method: 'DELETE', headers });
+    loadAll();
+  };
+
   if (!user) return <div className="p-8">Загрузка...</div>;
+
+  const tabs = [
+    { id: 'tables', label: 'Столы' },
+    { id: 'menu', label: 'Меню' },
+    { id: 'bookings', label: 'Брони' },
+    { id: 'shifts', label: 'Смены' },
+    { id: 'promos', label: 'Акции' },
+    { id: 'tech', label: 'Техкарты' },
+  ];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -110,9 +164,9 @@ export default function AdminPage() {
       </header>
 
       <div className="flex border-b bg-white overflow-x-auto">
-        {['tables', 'menu', 'bookings', 'shifts'].map(t => (
-          <button key={t} onClick={() => setTab(t)} className={`px-6 py-3 whitespace-nowrap ${tab === t ? 'border-b-2 border-blue-600 font-medium' : 'text-gray-500'}`}>
-            {t === 'tables' ? 'Столы' : t === 'menu' ? 'Меню' : t === 'bookings' ? 'Брони' : 'Смены'}
+        {tabs.map(t => (
+          <button key={t.id} onClick={() => setTab(t.id)} className={`px-6 py-3 whitespace-nowrap ${tab === t.id ? 'border-b-2 border-blue-600 font-medium' : 'text-gray-500'}`}>
+            {t.label}
           </button>
         ))}
       </div>
@@ -227,6 +281,64 @@ export default function AdminPage() {
                 </div>
               ))}
               {shifts.length === 0 && <p className="text-gray-500">Смен пока нет</p>}
+            </div>
+          </div>
+        )}
+
+        {tab === 'promos' && (
+          <div>
+            <h2 className="text-lg font-semibold mb-4">Акции</h2>
+            <div className="bg-white p-4 rounded shadow mb-4 space-y-3">
+              <input className="border rounded px-3 py-2 w-full" placeholder="Название акции" value={newPromo.title} onChange={e => setNewPromo({ ...newPromo, title: e.target.value })} />
+              <textarea className="border rounded px-3 py-2 w-full" placeholder="Описание" rows={2} value={newPromo.description} onChange={e => setNewPromo({ ...newPromo, description: e.target.value })} />
+              <button onClick={addPromo} className="bg-blue-600 text-white px-4 py-2 rounded">Добавить</button>
+            </div>
+            <div className="space-y-2">
+              {promos.map(p => (
+                <div key={p.id} className="bg-white p-4 rounded shadow flex justify-between items-start">
+                  <div>
+                    <div className="font-medium">{p.title}</div>
+                    <div className="text-sm text-gray-500">{p.description}</div>
+                  </div>
+                  <button onClick={() => deletePromo(p.id)} className="text-red-500 text-sm">Удалить</button>
+                </div>
+              ))}
+              {promos.length === 0 && <p className="text-gray-500">Акций пока нет</p>}
+            </div>
+          </div>
+        )}
+
+        {tab === 'tech' && (
+          <div>
+            <h2 className="text-lg font-semibold mb-4">Техкарты</h2>
+            <div className="bg-white p-4 rounded shadow mb-4 space-y-3">
+              <input className="border rounded px-3 py-2 w-full" placeholder="Название блюда" value={newCard.title} onChange={e => setNewCard({ ...newCard, title: e.target.value })} />
+              <input className="border rounded px-3 py-2 w-full" placeholder="Выход (напр. 300г)" value={newCard.outputWeight} onChange={e => setNewCard({ ...newCard, outputWeight: e.target.value })} />
+              <textarea className="border rounded px-3 py-2 w-full" placeholder="Ингредиенты (каждый с новой строки)" rows={3} value={newCard.ingredients} onChange={e => setNewCard({ ...newCard, ingredients: e.target.value })} />
+              <textarea className="border rounded px-3 py-2 w-full" placeholder="Шаги приготовления (каждый с новой строки)" rows={3} value={newCard.steps} onChange={e => setNewCard({ ...newCard, steps: e.target.value })} />
+              <button onClick={addTechCard} className="bg-blue-600 text-white px-4 py-2 rounded">Добавить</button>
+            </div>
+            <div className="space-y-2">
+              {techCards.map(c => (
+                <div key={c.id} className="bg-white p-4 rounded shadow">
+                  <div className="flex justify-between items-start mb-2">
+                    <div className="font-medium">{c.title}</div>
+                    <button onClick={() => deleteTechCard(c.id)} className="text-red-500 text-sm">Удалить</button>
+                  </div>
+                  {c.outputWeight && <div className="text-sm text-gray-500 mb-2">Выход: {c.outputWeight}</div>}
+                  {c.ingredients?.length > 0 && (
+                    <div className="text-sm mb-1">
+                      <span className="text-gray-500">Ингредиенты:</span> {Array.isArray(c.ingredients) ? c.ingredients.join(', ') : c.ingredients}
+                    </div>
+                  )}
+                  {c.steps?.length > 0 && (
+                    <div className="text-sm text-gray-600">
+                      {Array.isArray(c.steps) ? c.steps.map((s: string, i: number) => <div key={i}>{i + 1}. {s}</div>) : null}
+                    </div>
+                  )}
+                </div>
+              ))}
+              {techCards.length === 0 && <p className="text-gray-500">Техкарт пока нет</p>}
             </div>
           </div>
         )}
