@@ -1,16 +1,14 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 body {
   color: #111;
 }
 
 input, textarea, select {
-  color: #111 !important;
+  color: #111;
   background: #fff;
 }
 
 input::placeholder, textarea::placeholder {
-  color: #444 !important;
+  color: #555;
 }
