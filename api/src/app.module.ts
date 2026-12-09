@@ -12,6 +12,7 @@ import { HookahModule } from './hookah/hookah.module';
 import { ShiftsModule } from './shifts/shifts.module';
 import { UsersModule } from './users/users.module';
 import { TechCardsModule } from './tech-cards/tech-cards.module';
+import { PublicModule } from './public/public.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { TechCardsModule } from './tech-cards/tech-cards.module';
     ShiftsModule,
     UsersModule,
     TechCardsModule,
+    PublicModule,
   ],
   controllers: [AppController],
   providers: [AppService],
