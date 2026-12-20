@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-const API = 'http://localhost:3000';
+const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
 export default function StaffPage() {
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
   const [shifts, setShifts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -23,26 +24,34 @@ export default function StaffPage() {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(r => r.json())
-      .then(setShifts)
-      .catch(() => {});
+      .then(data => {
+        if (Array.isArray(data)) setShifts(data);
+        else setShifts([]);
+      })
+      .catch(() => setShifts([]))
+      .finally(() => setLoading(false));
   }, [router]);
 
-  if (!user) return <div className="p-8">Загрузка...</div>;
+  const logout = () => {
+    localStorage.clear();
+    router.push('/login');
+  };
+
+  if (!user || loading) return <div className="p-8 text-center text-gray-500">Загрузка...</div>;
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-3xl mx-auto">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-bold">Привет, {user.name}</h1>
-          <button
-            onClick={() => {
-              localStorage.clear();
-              router.push('/login');
-            }}
-            className="text-sm text-gray-500 hover:text-black"
-          >
-            Выйти
-          </button>
+          <div className="flex gap-4">
+            <button onClick={() => router.push('/staff/hookah')} className="text-sm text-blue-600">
+              Кальянщик
+            </button>
+            <button onClick={logout} className="text-sm text-gray-500 hover:text-black">
+              Выйти
+            </button>
+          </div>
         </div>
 
         <div className="bg-white rounded-xl shadow p-6 mb-6">
