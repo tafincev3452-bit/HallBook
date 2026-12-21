@@ -16,7 +16,6 @@ export default function AdminPage() {
   const [staff, setStaff] = useState<any[]>([]);
   const [promos, setPromos] = useState<any[]>([]);
   const [techCards, setTechCards] = useState<any[]>([]);
-  const [subdomain, setSubdomain] = useState('');
 
   const [newTable, setNewTable] = useState({ name: '', seats: 4 });
   const [newMenu, setNewMenu] = useState({ name: '', price: 0, category: '' });
@@ -86,7 +85,7 @@ export default function AdminPage() {
   };
 
   const deleteTable = async (id: string) => {
-    if (!confirm('\u0423\u0434\u0430\u043b\u0438\u0442\u044c \u0441\u0442\u043e\u043b?')) return;
+    if (!confirm('Удалить стол?')) return;
     await fetch(`${API}/tables/${id}`, { method: 'DELETE', headers: getHeaders() });
     loadAll();
   };
@@ -122,7 +121,7 @@ export default function AdminPage() {
     setTables(prev => prev.map(t => (t.id === id ? { ...t, x, y } : t)));
   };
 
-  const onPointerUp = (e: React.PointerEvent) => {
+  const onPointerUp = () => {
     if (!dragRef.current) return;
     const id = dragRef.current.id;
     const t = tables.find(x => x.id === id);
@@ -142,7 +141,7 @@ export default function AdminPage() {
   };
 
   const deleteMenu = async (id: string) => {
-    if (!confirm('\u0423\u0434\u0430\u043b\u0438\u0442\u044c?')) return;
+    if (!confirm('Удалить?')) return;
     await fetch(`${API}/menu/${id}`, { method: 'DELETE', headers: getHeaders() });
     loadAll();
   };
@@ -179,7 +178,7 @@ export default function AdminPage() {
   };
 
   const deletePromo = async (id: string) => {
-    if (!confirm('\u0423\u0434\u0430\u043b\u0438\u0442\u044c?')) return;
+    if (!confirm('Удалить?')) return;
     await fetch(`${API}/promotions/${id}`, { method: 'DELETE', headers: getHeaders() });
     loadAll();
   };
@@ -201,20 +200,20 @@ export default function AdminPage() {
   };
 
   const deleteTechCard = async (id: string) => {
-    if (!confirm('\u0423\u0434\u0430\u043b\u0438\u0442\u044c?')) return;
+    if (!confirm('Удалить?')) return;
     await fetch(`${API}/tech-cards/${id}`, { method: 'DELETE', headers: getHeaders() });
     loadAll();
   };
 
-  if (!user) return <div className="flex h-screen items-center justify-center text-gray-500">\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430...</div>;
+  if (!user) return <div className="flex h-screen items-center justify-center text-gray-500">Загрузка...</div>;
 
   const nav = [
-    { id: 'tables', label: '\u0421\u0442\u043e\u043b\u044b' },
-    { id: 'bookings', label: '\u0411\u0440\u043e\u043d\u0438' },
-    { id: 'menu', label: '\u041c\u0435\u043d\u044e' },
-    { id: 'promos', label: '\u0410\u043a\u0446\u0438\u0438' },
-    { id: 'tech', label: '\u0422\u0435\u0445\u043a\u0430\u0440\u0442\u044b' },
-    { id: 'shifts', label: '\u0421\u043c\u0435\u043d\u044b' },
+    { id: 'tables', label: 'Столы' },
+    { id: 'bookings', label: 'Брони' },
+    { id: 'menu', label: 'Меню' },
+    { id: 'promos', label: 'Акции' },
+    { id: 'tech', label: 'Техкарты' },
+    { id: 'shifts', label: 'Смены' },
   ];
 
   return (
@@ -222,7 +221,7 @@ export default function AdminPage() {
       <aside className="w-52 bg-white border-r flex flex-col">
         <div className="p-4 border-b">
           <div className="font-semibold">HallBook</div>
-          <div className="text-xs text-gray-500">\u0430\u0434\u043c\u0438\u043d\u043a\u0430</div>
+          <div className="text-xs text-gray-500">админка</div>
         </div>
         <nav className="flex-1 p-2">
           {nav.map(item => (
@@ -243,7 +242,7 @@ export default function AdminPage() {
             onClick={() => { localStorage.clear(); router.push('/login'); }}
             className="text-red-600 text-xs"
           >
-            \u0412\u044b\u0439\u0442\u0438
+            Выйти
           </button>
         </div>
       </aside>
@@ -251,21 +250,21 @@ export default function AdminPage() {
       <main className="flex-1 overflow-auto p-6">
         {tab === 'tables' && (
           <div>
-            <h1 className="text-2xl font-semibold mb-1">\u0421\u0442\u043e\u043b\u044b \u0438 \u0441\u0445\u0435\u043c\u0430 \u0437\u0430\u043b\u0430</h1>
-            <p className="text-sm text-gray-500 mb-4">\u041f\u0435\u0440\u0435\u0442\u0430\u0441\u043a\u0438\u0432\u0430\u0439 \u0441\u0442\u043e\u043b\u044b \u043c\u044b\u0448\u043a\u043e\u0439. \u0413\u043e\u0441\u0442\u0435\u0432\u0430\u044f: /v/\u043f\u043e\u0434\u0434\u043e\u043c\u0435\u043d</p>
+            <h1 className="text-2xl font-semibold mb-1">Столы и схема зала</h1>
+            <p className="text-sm text-gray-500 mb-4">Перетаскивай столы мышью</p>
 
             <div className="bg-white rounded-xl border p-4 mb-4 flex gap-3 items-end flex-wrap">
               <div className="flex-1 min-w-[140px]">
-                <label className="block text-xs text-gray-600 mb-1">\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435</label>
+                <label className="block text-xs text-gray-600 mb-1">Название</label>
                 <input
                   className="border rounded-lg px-3 py-2 text-sm w-full"
-                  placeholder="\u0421\u0442\u043e\u043b 1"
+                  placeholder="Стол 1"
                   value={newTable.name}
                   onChange={e => setNewTable({ ...newTable, name: e.target.value })}
                 />
               </div>
               <div className="w-24">
-                <label className="block text-xs text-gray-600 mb-1">\u041c\u0435\u0441\u0442</label>
+                <label className="block text-xs text-gray-600 mb-1">Мест</label>
                 <input
                   type="number"
                   className="border rounded-lg px-3 py-2 text-sm w-full"
@@ -274,7 +273,7 @@ export default function AdminPage() {
                 />
               </div>
               <button onClick={addTable} className="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium">
-                + \u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c
+                + Добавить
               </button>
             </div>
 
@@ -287,7 +286,7 @@ export default function AdminPage() {
             >
               {tables.length === 0 && (
                 <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm">
-                  \u0414\u043e\u0431\u0430\u0432\u044c \u0441\u0442\u043e\u043b \u2014 \u043e\u043d \u043f\u043e\u044f\u0432\u0438\u0442\u0441\u044f \u043d\u0430 \u0441\u0445\u0435\u043c\u0435
+                  Добавь стол — он появится на схеме
                 </div>
               )}
               {tables.map(t => (
@@ -296,10 +295,10 @@ export default function AdminPage() {
                   onPointerDown={e => onPointerDown(e, t)}
                   className="absolute w-[72px] h-[72px] rounded-xl bg-blue-600 text-white flex flex-col items-center justify-center cursor-grab active:cursor-grabbing select-none shadow-md"
                   style={{ left: t.x || 20, top: t.y || 20 }}
-                  title="\u041f\u0435\u0440\u0435\u0442\u0430\u0449\u0438"
+                  title="Перетащи"
                 >
                   <span className="text-xs font-semibold px-1 text-center leading-tight">{t.name}</span>
-                  <span className="text-[10px] opacity-80">{t.seats} \u043c\u0435\u0441\u0442</span>
+                  <span className="text-[10px] opacity-80">{t.seats} мест</span>
                 </div>
               ))}
             </div>
@@ -307,8 +306,8 @@ export default function AdminPage() {
             <div className="bg-white rounded-xl border divide-y">
               {tables.map(t => (
                 <div key={t.id} className="px-4 py-3 flex justify-between items-center text-sm">
-                  <span>{t.name} · {t.seats} \u043c\u0435\u0441\u0442 · x:{Math.round(t.x)} y:{Math.round(t.y)}</span>
-                  <button onClick={() => deleteTable(t.id)} className="text-red-600">\u0423\u0434\u0430\u043b\u0438\u0442\u044c</button>
+                  <span>{t.name} · {t.seats} мест · x:{Math.round(t.x)} y:{Math.round(t.y)}</span>
+                  <button onClick={() => deleteTable(t.id)} className="text-red-600">Удалить</button>
                 </div>
               ))}
             </div>
@@ -317,114 +316,114 @@ export default function AdminPage() {
 
         {tab === 'bookings' && (
           <div>
-            <h1 className="text-2xl font-semibold mb-4">\u0411\u0440\u043e\u043d\u0438</h1>
+            <h1 className="text-2xl font-semibold mb-4">Брони</h1>
             <div className="space-y-3">
               {bookings.map(b => (
                 <div key={b.id} className="bg-white rounded-xl border p-4 flex justify-between">
                   <div>
                     <div className="font-medium">{b.guestName}</div>
                     <div className="text-sm text-gray-500">{b.guestPhone}</div>
-                    <div className="text-sm">{new Date(b.date).toLocaleString('ru')} · {b.guestsCount} \u0433\u043e\u0441\u0442\u0435\u0439</div>
-                    <div className="text-sm text-gray-500">\u0421\u0442\u043e\u043b: {b.table?.name || '\u2014'}</div>
+                    <div className="text-sm">{new Date(b.date).toLocaleString('ru')} · {b.guestsCount} гостей</div>
+                    <div className="text-sm text-gray-500">Стол: {b.table?.name || '—'}</div>
                   </div>
                   {b.status === 'pending' ? (
                     <div className="flex gap-2">
-                      <button onClick={() => setBookingStatus(b.id, 'confirmed')} className="bg-green-500 text-white px-3 py-1.5 rounded-lg text-sm">\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044c</button>
-                      <button onClick={() => setBookingStatus(b.id, 'cancelled')} className="bg-red-500 text-white px-3 py-1.5 rounded-lg text-sm">\u041e\u0442\u043a\u043b\u043e\u043d\u0438\u0442\u044c</button>
+                      <button onClick={() => setBookingStatus(b.id, 'confirmed')} className="bg-green-500 text-white px-3 py-1.5 rounded-lg text-sm">Подтвердить</button>
+                      <button onClick={() => setBookingStatus(b.id, 'cancelled')} className="bg-red-500 text-white px-3 py-1.5 rounded-lg text-sm">Отклонить</button>
                     </div>
                   ) : (
                     <span className="text-sm text-gray-500">{b.status}</span>
                   )}
                 </div>
               ))}
-              {bookings.length === 0 && <div className="text-gray-400">\u0411\u0440\u043e\u043d\u0435\u0439 \u043d\u0435\u0442</div>}
+              {bookings.length === 0 && <div className="text-gray-400">Броней нет</div>}
             </div>
           </div>
         )}
 
         {tab === 'menu' && (
           <div>
-            <h1 className="text-2xl font-semibold mb-4">\u041c\u0435\u043d\u044e</h1>
+            <h1 className="text-2xl font-semibold mb-4">Меню</h1>
             <div className="bg-white rounded-xl border p-4 mb-4 flex gap-3 flex-wrap items-end">
-              <input className="border rounded-lg px-3 py-2 text-sm" placeholder="\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435" value={newMenu.name} onChange={e => setNewMenu({ ...newMenu, name: e.target.value })} />
-              <input type="number" className="border rounded-lg px-3 py-2 text-sm w-24" placeholder="\u0426\u0435\u043d\u0430" value={newMenu.price || ''} onChange={e => setNewMenu({ ...newMenu, price: Number(e.target.value) })} />
-              <input className="border rounded-lg px-3 py-2 text-sm" placeholder="\u041a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044f" value={newMenu.category} onChange={e => setNewMenu({ ...newMenu, category: e.target.value })} />
-              <button onClick={addMenu} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c</button>
+              <input className="border rounded-lg px-3 py-2 text-sm" placeholder="Название" value={newMenu.name} onChange={e => setNewMenu({ ...newMenu, name: e.target.value })} />
+              <input type="number" className="border rounded-lg px-3 py-2 text-sm w-24" placeholder="Цена" value={newMenu.price || ''} onChange={e => setNewMenu({ ...newMenu, price: Number(e.target.value) })} />
+              <input className="border rounded-lg px-3 py-2 text-sm" placeholder="Категория" value={newMenu.category} onChange={e => setNewMenu({ ...newMenu, category: e.target.value })} />
+              <button onClick={addMenu} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">Добавить</button>
             </div>
             <div className="bg-white rounded-xl border divide-y">
               {menu.map(m => (
                 <div key={m.id} className="px-4 py-3 flex justify-between text-sm">
-                  <span>{m.name} · {m.price} \u20bd · {m.category}</span>
-                  <button onClick={() => deleteMenu(m.id)} className="text-red-600">\u0423\u0434\u0430\u043b\u0438\u0442\u044c</button>
+                  <span>{m.name} · {m.price} ₽ · {m.category}</span>
+                  <button onClick={() => deleteMenu(m.id)} className="text-red-600">Удалить</button>
                 </div>
               ))}
-              {menu.length === 0 && <div className="p-6 text-center text-gray-400">\u041f\u0443\u0441\u0442\u043e</div>}
+              {menu.length === 0 && <div className="p-6 text-center text-gray-400">Пусто</div>}
             </div>
           </div>
         )}
 
         {tab === 'promos' && (
           <div>
-            <h1 className="text-2xl font-semibold mb-4">\u0410\u043a\u0446\u0438\u0438</h1>
+            <h1 className="text-2xl font-semibold mb-4">Акции</h1>
             <div className="bg-white rounded-xl border p-4 mb-4 space-y-2">
-              <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435" value={newPromo.title} onChange={e => setNewPromo({ ...newPromo, title: e.target.value })} />
-              <textarea className="border rounded-lg px-3 py-2 text-sm w-full" rows={2} placeholder="\u041e\u043f\u0438\u0441\u0430\u043d\u0438\u0435" value={newPromo.description} onChange={e => setNewPromo({ ...newPromo, description: e.target.value })} />
-              <button onClick={addPromo} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c</button>
+              <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="Название" value={newPromo.title} onChange={e => setNewPromo({ ...newPromo, title: e.target.value })} />
+              <textarea className="border rounded-lg px-3 py-2 text-sm w-full" rows={2} placeholder="Описание" value={newPromo.description} onChange={e => setNewPromo({ ...newPromo, description: e.target.value })} />
+              <button onClick={addPromo} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">Добавить</button>
             </div>
             <div className="bg-white rounded-xl border divide-y">
               {promos.map(p => (
                 <div key={p.id} className="px-4 py-3 flex justify-between text-sm">
                   <div><div className="font-medium">{p.title}</div><div className="text-gray-500">{p.description}</div></div>
-                  <button onClick={() => deletePromo(p.id)} className="text-red-600">\u0423\u0434\u0430\u043b\u0438\u0442\u044c</button>
+                  <button onClick={() => deletePromo(p.id)} className="text-red-600">Удалить</button>
                 </div>
               ))}
-              {promos.length === 0 && <div className="p-6 text-center text-gray-400">\u041f\u0443\u0441\u0442\u043e</div>}
+              {promos.length === 0 && <div className="p-6 text-center text-gray-400">Пусто</div>}
             </div>
           </div>
         )}
 
         {tab === 'tech' && (
           <div>
-            <h1 className="text-2xl font-semibold mb-4">\u0422\u0435\u0445\u043a\u0430\u0440\u0442\u044b</h1>
+            <h1 className="text-2xl font-semibold mb-4">Техкарты</h1>
             <div className="bg-white rounded-xl border p-4 mb-4 space-y-2">
-              <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435" value={newCard.title} onChange={e => setNewCard({ ...newCard, title: e.target.value })} />
-              <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="\u0418\u043d\u0433\u0440\u0435\u0434\u0438\u0435\u043d\u0442\u044b \u0447\u0435\u0440\u0435\u0437 \u0437\u0430\u043f\u044f\u0442\u0443\u044e" value={newCard.ingredients} onChange={e => setNewCard({ ...newCard, ingredients: e.target.value })} />
-              <textarea className="border rounded-lg px-3 py-2 text-sm w-full" rows={3} placeholder="\u0428\u0430\u0433\u0438 \u0441 \u043d\u043e\u0432\u043e\u0439 \u0441\u0442\u0440\u043e\u043a\u0438" value={newCard.steps} onChange={e => setNewCard({ ...newCard, steps: e.target.value })} />
-              <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="\u0412\u044b\u0445\u043e\u0434 (300 \u0433)" value={newCard.outputWeight} onChange={e => setNewCard({ ...newCard, outputWeight: e.target.value })} />
-              <button onClick={addTechCard} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c</button>
+              <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="Название" value={newCard.title} onChange={e => setNewCard({ ...newCard, title: e.target.value })} />
+              <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="Ингредиенты через запятую" value={newCard.ingredients} onChange={e => setNewCard({ ...newCard, ingredients: e.target.value })} />
+              <textarea className="border rounded-lg px-3 py-2 text-sm w-full" rows={3} placeholder="Шаги с новой строки" value={newCard.steps} onChange={e => setNewCard({ ...newCard, steps: e.target.value })} />
+              <input className="border rounded-lg px-3 py-2 text-sm w-full" placeholder="Выход (300 г)" value={newCard.outputWeight} onChange={e => setNewCard({ ...newCard, outputWeight: e.target.value })} />
+              <button onClick={addTechCard} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">Добавить</button>
             </div>
             <div className="bg-white rounded-xl border divide-y">
               {techCards.map(tc => (
                 <div key={tc.id} className="px-4 py-3 flex justify-between text-sm">
                   <span>{tc.title}</span>
-                  <button onClick={() => deleteTechCard(tc.id)} className="text-red-600">\u0423\u0434\u0430\u043b\u0438\u0442\u044c</button>
+                  <button onClick={() => deleteTechCard(tc.id)} className="text-red-600">Удалить</button>
                 </div>
               ))}
-              {techCards.length === 0 && <div className="p-6 text-center text-gray-400">\u041f\u0443\u0441\u0442\u043e</div>}
+              {techCards.length === 0 && <div className="p-6 text-center text-gray-400">Пусто</div>}
             </div>
           </div>
         )}
 
         {tab === 'shifts' && (
           <div>
-            <h1 className="text-2xl font-semibold mb-4">\u0421\u043c\u0435\u043d\u044b</h1>
+            <h1 className="text-2xl font-semibold mb-4">Смены</h1>
             <div className="bg-white rounded-xl border p-4 mb-4 flex gap-3 flex-wrap items-end">
               <input type="date" className="border rounded-lg px-3 py-2 text-sm" value={newShift.date} onChange={e => setNewShift({ ...newShift, date: e.target.value })} />
               <input type="time" className="border rounded-lg px-3 py-2 text-sm" value={newShift.startTime} onChange={e => setNewShift({ ...newShift, startTime: e.target.value })} />
               <input type="time" className="border rounded-lg px-3 py-2 text-sm" value={newShift.endTime} onChange={e => setNewShift({ ...newShift, endTime: e.target.value })} />
               <select className="border rounded-lg px-3 py-2 text-sm" value={newShift.userId} onChange={e => setNewShift({ ...newShift, userId: e.target.value })}>
-                <option value="">\u0421\u043e\u0442\u0440\u0443\u0434\u043d\u0438\u043a</option>
+                <option value="">Сотрудник</option>
                 {staff.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
-              <button onClick={addShift} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">\u0421\u043e\u0437\u0434\u0430\u0442\u044c</button>
+              <button onClick={addShift} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">Создать</button>
             </div>
             <div className="bg-white rounded-xl border divide-y">
               {shifts.map(s => (
                 <div key={s.id} className="px-4 py-3 text-sm">
-                  {new Date(s.date).toLocaleDateString('ru')} · {s.startTime}–{s.endTime} · {s.user?.name || '\u2014'}
+                  {new Date(s.date).toLocaleDateString('ru')} · {s.startTime}–{s.endTime} · {s.user?.name || '—'}
                 </div>
               ))}
-              {shifts.length === 0 && <div className="p-6 text-center text-gray-400">\u0421\u043c\u0435\u043d \u043d\u0435\u0442</div>}
+              {shifts.length === 0 && <div className="p-6 text-center text-gray-400">Смен нет</div>}
             </div>
           </div>
         )}
